@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#fdf3f7">
+<title>Court Vocabulary — учим слова</title>
+<style>
+  :root {
+    --bg: #fdf3f7;
+    --card: #ffffff;
+    --accent: #e8a0bf;
+    --accent-soft: #f6cddd;
+    --accent-deep: #d77fa3;
+    --text: #5c4350;
+    --muted: #9b7f8c;
+    --good: #7fc8a9;
+    --bad: #f191a5;
+    --shadow: 0 8px 24px rgba(215, 127, 163, .18);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #fdf3f7 0%, #fdeef3 50%, #fbe9ef 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px 12px 60px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { text-align: center; color: var(--accent-deep); font-weight: 600; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+  /* Вкладки */
+  .tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab-btn {
+    border: none; cursor: pointer;
+    padding: 10px 18px; border-radius: 999px;
+    background: #f9dce7; color: var(--text);
+    font-size: 15px; transition: .2s;
+    min-height: 44px; font-family: inherit;
+  }
+  .tab-btn:hover { background: var(--accent-soft); }
+  .tab-btn.active { background: var(--accent-deep); color: #fff; }
+
+  /* Прогресс-бар */
+  .progress-line {
+    background: #f6d9e4; border-radius: 999px; height: 14px; overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent-deep));
+    border-radius: 999px; transition: width .4s ease;
+  }
+  .progress-text { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+
+  /* Переключатель направления */
+  .dir-toggle { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+  .dir-toggle button {
+    border: 2px solid var(--accent-soft); background: #fff;
+    padding: 9px 14px; border-radius: 12px; cursor: pointer;
+    font-size: 13px; color: var(--text); transition: .2s; min-height: 44px;
+    font-family: inherit;
+  }
+  .dir-toggle button.active {
+    background: var(--accent-soft); border-color: var(--accent-deep); font-weight: 600;
+  }
+
+  /* ===== Карточка с анимацией переворота ===== */
+  .flashcard {
+    perspective: 1200px;
+    cursor: pointer;
+    height: 250px;
+    margin-bottom: 16px;
+    -webkit-user-select: none; user-select: none;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.4, .1, .2, 1);
+  }
+  .flashcard.flipped .card-inner { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 24px 18px;
+    overflow-y: auto;
+  }
+  .card-face.card-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(160deg, #fff 0%, #fdeef5 100%);
+  }
+  .card-face .lang {
+    font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+  }
+  .card-face .word { font-size: 23px; font-weight: 600; line-height: 1.4; word-break: break-word; }
+  .card-face .hint { margin-top: 14px; font-size: 12px; color: var(--muted); }
+
+  /* Кнопки */
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    border: none; cursor: pointer;
+    padding: 12px 22px; border-radius: 14px;
+    font-size: 15px; font-weight: 600;
+    transition: .2s;
+    min-height: 48px; min-width: 48px;
+    font-family: inherit;
+  }
+  .btn-learn { background: #bfe8d0; color: #2e6b4c; }
+  .btn-learn:hover { background: var(--good); color: #fff; }
+  .btn-again { background: #fbd3da; color: #a44a5e; }
+  .btn-again:hover { background: var(--bad); color: #fff; }
+  .btn-next { background: var(--accent-soft); color: var(--text); }
+  .btn-next:hover { background: var(--accent); color: #fff; }
+  .btn-mix { background: #f3e3ef; color: var(--text); }
+  .btn-mix:hover { background: var(--accent-soft); }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  .switch-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; margin: 16px 0 6px; font-size: 14px; color: var(--muted);
+  }
+  .switch {
+    position: relative; width: 46px; height: 26px; flex-shrink: 0;
+    background: #f0c9d8; border-radius: 999px; cursor: pointer; transition: .2s;
+  }
+  .switch::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; transition: .2s;
+  }
+  .switch.on { background: var(--accent-deep); }
+  .switch.on::after { left: 23px; }
+
+  /* Тест */
+  .dir-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .dir-btn {
+    flex: 1; border: 2px solid var(--accent-soft); background: #fff;
+    padding: 10px; border-radius: 12px; cursor: pointer; font-size: 14px;
+    color: var(--text); transition: .2s; min-height: 46px; font-family: inherit;
+  }
+  .dir-btn.active { background: var(--accent-soft); border-color: var(--accent-deep); font-weight: 600; }
+  .test-top {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 14px; color: var(--muted);
+  }
+  .question-box {
+    background: var(--card); border-radius: 18px; box-shadow: var(--shadow);
+    padding: 24px 16px; text-align: center; margin-bottom: 16px;
+    word-break: break-word;
+  }
+  .question-box .q-lang { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .question-box .q-word { font-size: 22px; font-weight: 600; line-height: 1.4; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .option {
+    border: 2px solid #f4d7e2; background: #fff; border-radius: 14px;
+    padding: 14px 10px; cursor: pointer; font-size: 15px;
+    color: var(--text); text-align: center; transition: .2s; line-height: 1.3;
+    min-height: 48px; font-family: inherit; word-break: break-word;
+  }
+  .option:hover { border-color: var(--accent); background: #fdf0f5; }
+  .option.correct { background: #d9f2e4; border-color: var(--good); color: #2e6b4c; font-weight: 600; }
+  .option.wrong { background: #fbdde4; border-color: var(--bad); color: #a44a5e; }
+  .option:disabled { cursor: default; }
+  .next-test-btn { width: 100%; margin-top: 14px; }
+
+  /* Прогресс */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .stat {
+    background: var(--card); border-radius: 18px; box-shadow: var(--shadow);
+    padding: 16px 8px; text-align: center;
+  }
+  .stat .num { font-size: 26px; font-weight: 700; color: var(--accent-deep); }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .learned-list {
+    background: var(--card); border-radius: 18px; box-shadow: var(--shadow);
+    padding: 18px; max-height: 340px; overflow-y: auto;
+  }
+  .learned-list h3 { font-size: 16px; color: var(--accent-deep); margin-bottom: 12px; }
+  .learned-item { padding: 8px 0; border-bottom: 1px solid #f8e6ee; font-size: 14px; line-height: 1.4; word-break: break-word; }
+  .learned-item:last-child { border-bottom: none; }
+  .learned-item .ru { color: var(--muted); font-size: 13px; }
+  .empty-note { color: var(--muted); font-size: 14px; text-align: center; padding: 16px 0; }
+  .reset-btn { margin-top: 16px; width: 100%; background: #fbd3da; color: #a44a5e; }
+  .reset-btn:hover { background: var(--bad); color: #fff; }
+
+  /* ===== Словарь с поиском ===== */
+  .search-box { position: relative; margin-bottom: 12px; }
+  .search-box input {
+    width: 100%;
+    padding: 14px 44px 14px 16px;
+    border: 2px solid var(--accent-soft);
+    border-radius: 16px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    transition: .2s;
+  }
+  .search-box input:focus { border-color: var(--accent-deep); box-shadow: 0 4px 14px rgba(215,127,163,.15); }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: none; background: #f9dce7; color: var(--muted);
+    width: 32px; height: 32px; border-radius: 50%;
+    cursor: pointer; font-size: 15px; line-height: 1; display: none;
+  }
+  .search-clear.visible { display: block; }
+  .search-hint { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 12px; }
+  .dict-list {
+    background: var(--card); border-radius: 18px; box-shadow: var(--shadow);
+    padding: 6px 16px; max-height: 60vh; overflow-y: auto;
+  }
+  .dict-item {
+    padding: 12px 4px;
+    border-bottom: 1px solid #f8e6ee;
+    font-size: 14px; line-height: 1.45;
+    word-break: break-word;
+  }
+  .dict-item:last-child { border-bottom: none; }
+  .dict-item .en { font-weight: 600; display: flex; align-items: flex-start; gap: 8px; }
+  .dict-item .badge-learned {
+    flex-shrink: 0; margin-top: 2px;
+    font-size: 11px; font-weight: 700;
+    background: #d9f2e4; color: #2e6b4c;
+    border-radius: 999px; padding: 2px 8px;
+  }
+  .dict-item .ru { color: var(--muted); margin-top: 3px; }
+  .dict-item mark { background: var(--accent-soft); border-radius: 3px; padding: 0 1px; color: inherit; }
+  .dict-count { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+  .hidden { display: none; }
+
+  /* ===== Адаптация для телефонов ===== */
+  @media (max-width: 520px) {
+    body { padding: 12px 10px 50px; }
+    h1 { font-size: 22px; }
+    .tab-btn { padding: 9px 13px; font-size: 14px; flex: 1 1 auto; }
+    .flashcard { height: 215px; }
+    .card-face .word { font-size: 18px; }
+    .question-box .q-word { font-size: 18px; }
+    .btn { padding: 12px 16px; font-size: 14px; flex: 1; min-width: 100px; }
+    .btn-row { gap: 8px; }
+    .btn-row .btn-mix { flex: 1 1 100%; }
+    .options { grid-template-columns: 1fr; }
+    .dir-row { flex-direction: column; }
+    .dir-btn { font-size: 13px; }
+    .dir-toggle { flex-wrap: wrap; }
+    .dir-toggle button { flex: 1 1 45%; }
+    .stat .num { font-size: 22px; }
+    .learned-list { max-height: 260px; padding: 14px; }
+    .dict-list { max-height: 55vh; padding: 4px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🌸 Court Vocabulary</h1>
+  <p class="subtitle">Учим юридические слова и фразы</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="cards">Карточки</button>
+    <button class="tab-btn" data-tab="test">Тест</button>
+    <button class="tab-btn" data-tab="dict">Словарь</button>
+    <button class="tab-btn" data-tab="progress">Прогресс</button>
+  </div>
+
+  <!-- КАРТОЧКИ -->
+  <section id="tab-cards">
+    <div class="progress-line"><div class="progress-fill" id="cards-bar"></div></div>
+    <p class="progress-text" id="cards-progress-text"></p>
+
+    <div class="dir-toggle">
+      <button id="dir-cards-en" class="active">EN → RU</button>
+      <button id="dir-cards-ru">RU → EN</button>
+    </div>
+
+    <div class="flashcard" id="flashcard">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face card-front">
+          <div class="lang" id="card-lang-front">English</div>
+          <div class="word" id="card-word-front"></div>
+          <div class="hint">нажмите, чтобы перевернуть</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="lang" id="card-lang-back">Русский</div>
+          <div class="word" id="card-word-back"></div>
+          <div class="hint">нажмите, чтобы перевернуть</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-learn" id="btn-learn">✔ Выучено</button>
+      <button class="btn btn-again" id="btn-again">↺ Ещё учить</button>
+      <button class="btn btn-next" id="btn-skip">Следующая →</button>
+    </div>
+    <div class="switch-row">
+      <span>Только невыученные</span>
+      <div class="switch" id="switch-unlearned"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-mix" id="btn-shuffle">🔀 Перемешать</button>
+    </div>
+  </section>
+
+  <!-- ТЕСТ -->
+  <section id="tab-test" class="hidden">
+    <div class="dir-row">
+      <button class="dir-btn active" data-dir="en-ru">English → Русский</button>
+      <button class="dir-btn" data-dir="ru-en">Русский → English</button>
+    </div>
+    <div class="test-top">
+      <span>Верно: <b id="test-score">0</b> из <b id="test-total">0</b></span>
+      <span>🔥 Серия: <b id="test-streak">0</b></span>
+    </div>
+    <div class="question-box">
+      <div class="q-lang" id="q-lang">English</div>
+      <div class="q-word" id="q-word"></div>
+    </div>
+    <div class="options" id="options"></div>
+    <button class="btn btn-next next-test-btn" id="btn-next-question">Следующий вопрос →</button>
+  </section>
+
+  <!-- СЛОВАРЬ -->
+  <section id="tab-dict" class="hidden">
+    <div class="search-box">
+      <input type="text" id="dict-search" placeholder="Поиск по слову или переводу…" autocomplete="off">
+      <button class="search-clear" id="dict-clear" title="Очистить">✕</button>
+    </div>
+    <p class="search-hint">Ищет по английским словам и фразам и по русскому переводу — вхождение в любую часть</p>
+    <div class="dict-list" id="dict-list"></div>
+    <p class="dict-count" id="dict-count"></p>
+  </section>
+
+  <!-- ПРОГРЕСС -->
+  <section id="tab-progress" class="hidden">
+    <div class="stats">
+      <div class="stat"><div class="num" id="st-total">0</div><div class="lbl">Всего слов</div></div>
+      <div class="stat"><div class="num" id="st-learned">0</div><div class="lbl">Выучено</div></div>
+      <div class="stat"><div class="num" id="st-left">0</div><div class="lbl">Осталось</div></div>
+    </div>
+    <div class="progress-line"><div class="progress-fill" id="prog-bar"></div></div>
+    <p class="progress-text" id="prog-percent"></p>
+    <div class="learned-list">
+      <h3>✔ Выученные слова</h3>
+      <div id="learned-list-body"><p class="empty-note">Пока ничего не выучено — начинайте с карточек!</p></div>
+    </div>
+    <button class="btn reset-btn" id="btn-reset">Сбросить весь прогресс</button>
+  </section>
+</div>
+
+<script>
+/* ===== Словарь ===== */
+const WORDS = [
+ {en:"smb's word against another's", ru:"слова одного против слов другого"},
+ {en:"in private and in public", ru:"наедине и на людях"},
+ {en:"stark naked", ru:"совершенно голый"},
+ {en:"the (one's) remaining time (money, etc.)", ru:"оставшееся время (деньги и т.д.)"},
+ {en:"(at) one time or another", ru:"когда-либо, в разное время"},
+ {en:"in part", ru:"частично"},
+ {en:"under the circumstances", ru:"при данных обстоятельствах"},
+ {en:"to get a square deal", ru:"получить справедливое отношение (честную сделку)"},
+ {en:"(to be) half way (through, down, up)", ru:"на полпути"},
+ {en:"in itself", ru:"само по себе"},
+ {en:"no better (worse, etc.) than...", ru:"не лучше (хуже и т.д.), чем..."},
+ {en:"to be reluctant to do smth", ru:"неохотно делать что-либо"},
+ {en:"smart", ru:"быстрый, проворный; умный, сообразительный; дерзкий, находчивый; яркий, нарядный; элегантный"},
+ {en:"a smart alec(k)", ru:"наглый всезнайка, самоуверенный тип"},
+ {en:"smarten up", ru:"взяться за ум, образумиться; привести себя в порядок"},
+ {en:"exchange (n)", ru:"обмен"},
+ {en:"in exchange", ru:"взамен"},
+ {en:"to get (give) smth in exchange (for smth)", ru:"получить (отдать) что-либо в обмен (на что-либо)"},
+ {en:"exchange (v)", ru:"обменивать(ся)"},
+ {en:"to exchange words (blows)", ru:"обменяться словами (ударами), поссориться, подраться"},
+ {en:"swap / swop (informal)", ru:"менять(ся), обмениваться"},
+ {en:"guilt", ru:"вина"},
+ {en:"a guilt complex", ru:"комплекс вины"},
+ {en:"blame", ru:"вина, ответственность (to shift the blame — перекладывать вину)"},
+ {en:"fault", ru:"вина, недостаток"},
+ {en:"to find fault with smb (smth)", ru:"придираться к кому-либо (чему-либо), искать недостатки"},
+ {en:"to pick on smb", ru:"придираться к кому-либо"},
+ {en:"through no fault of one's own", ru:"не по своей вине"},
+ {en:"guilty", ru:"виновный, виноватый (Ant. innocent — невиновный)"},
+ {en:"to be guilty of (doing) smth", ru:"быть виновным в чем-либо"},
+ {en:"to find smb guilty (innocent)", ru:"признать кого-либо виновным (невиновным)"},
+ {en:"guilty conscience, a guilty look", ru:"нечистая совесть, виноватый вид, улыбка"},
+ {en:"to look (feel, sound) guilty", ru:"выглядеть (чувствовать себя) виноватым"},
+ {en:"to plead (not) guilty", ru:"признать себя (не)виновным (в суде)"},
+ {en:"trust (n)", ru:"вера, доверие; трест"},
+ {en:"to betray smb's trust / win smb's trust", ru:"предать чье-либо доверие / завоевать чье-либо доверие"},
+ {en:"trust (v)", ru:"доверять, верить; поручать, вверять; давать задание"},
+ {en:"to entrust smth to smb", ru:"вверять что-либо кому-либо"},
+ {en:"to entrust smb with smth", ru:"поручать кому-либо что-либо"},
+ {en:"trustful", ru:"доверчивый"},
+ {en:"trustingly", ru:"доверчиво"},
+ {en:"trustworthy", ru:"заслуживающий доверия, надежный"},
+ {en:"effect (n)", ru:"результат, следствие; влияние, воздействие; действие"},
+ {en:"to be in effect", ru:"быть в силе, действовать (о законе)"},
+ {en:"to bring (carry) into effect", ru:"приводить в исполнение, осуществлять"},
+ {en:"to be calculated for effect", ru:"быть рассчитанным на эффект, на публику"},
+ {en:"to talk for effect", ru:"говорить ради эффекта, рисоваться"},
+ {en:"effective", ru:"эффективный, действенный; производящий впечатление, эффектный"},
+ {en:"efficient", ru:"умелый, компетентный, результативный"},
+ {en:"efficiently", ru:"эффективно, результативно"},
+ {en:"jerk (v)", ru:"резко толкать, дергать"},
+ {en:"shove", ru:"толкать, пихать"},
+ {en:"twitch", ru:"дергать(ся), подергиваться"},
+ {en:"jerk (n)", ru:"резкий толчок, рывок"},
+ {en:"physical jerks (colloq.)", ru:"физические упражнения, зарядка"},
+ {en:"twitch (n)", ru:"внезапное подергивание, судорога"},
+ {en:"jerky", ru:"резкий, с рывками (Ant. smooth — плавный)"},
+ {en:"promote", ru:"повышать в должности; способствовать, поддерживать, продвигать"},
+ {en:"promotion", ru:"повышение; поддержка, продвижение"},
+ {en:"sound", ru:"здоровый; крепкий, прочный; надежный, разумный; безопасный; умелый; полный (о сне)"},
+ {en:"(as) sound as a bell", ru:"совершенно здоровый"},
+ {en:"safe and sound", ru:"целый и невредимый"},
+ {en:"soundly", ru:"крепко, хорошо"},
+ {en:"stake (n)", ru:"ставка, то, что поставлено на карту"},
+ {en:"to put smth at stake", ru:"ставить что-либо на карту, подвергать риску"},
+ {en:"to be at stake", ru:"быть поставленным на карту, находиться под угрозой"},
+ {en:"stake (v)", ru:"ставить на карту, рисковать"},
+ {en:"trial courts", ru:"суды первой инстанции"},
+ {en:"common pleas courts", ru:"суды общей юрисдикции"},
+ {en:"municipal and county courts", ru:"муниципальные и окружные суды"},
+ {en:"mayors' courts", ru:"суды мэров"},
+ {en:"courts of claims", ru:"суды по искам"},
+ {en:"courts of appeals", ru:"апелляционные суды"},
+ {en:"the State Supreme Court", ru:"Верховный суд штата"},
+ {en:"the Federal courts", ru:"федеральные суды"},
+ {en:"district courts", ru:"районные суды"},
+ {en:"the US Supreme Court", ru:"Верховный суд США"},
+ {en:"juvenile court", ru:"суд по делам несовершеннолетних"},
+ {en:"lawsuit", ru:"судебный процесс, иск"},
+ {en:"civil cases", ru:"гражданские дела"},
+ {en:"criminal cases", ru:"уголовные дела"},
+ {en:"framed-up cases", ru:"сфабрикованные дела"},
+ {en:"felony", ru:"тяжкое уголовное преступление"},
+ {en:"misdemeanour", ru:"менее тяжкое преступление"},
+ {en:"murder", ru:"убийство"},
+ {en:"manslaughter", ru:"непредумышленное убийство"},
+ {en:"homicide", ru:"убийство (общий термин)"},
+ {en:"rape", ru:"изнасилование"},
+ {en:"assault", ru:"нападение"},
+ {en:"arson", ru:"поджог"},
+ {en:"robbery", ru:"разбой, грабёж"},
+ {en:"burglary", ru:"кража со взломом"},
+ {en:"theft / larceny", ru:"кража"},
+ {en:"kidnapping", ru:"похищение человека"},
+ {en:"embezzlement", ru:"растрата"},
+ {en:"bribery", ru:"взяточничество"},
+ {en:"forgery", ru:"подлог, подделка"},
+ {en:"fraud", ru:"мошенничество"},
+ {en:"swindling", ru:"мошенничество"},
+ {en:"perjury", ru:"лжесвидетельство"},
+ {en:"slander", ru:"клевета (устная)"},
+ {en:"blackmail", ru:"шантаж"},
+ {en:"abuse of power", ru:"злоупотребление властью"},
+ {en:"disorderly conduct", ru:"нарушение общественного порядка"},
+ {en:"speeding", ru:"превышение скорости"},
+ {en:"petty offence", ru:"мелкое правонарушение"},
+ {en:"house-breaking", ru:"проникновение в дом со взломом"},
+ {en:"shoplifting", ru:"кража в магазине"},
+ {en:"mugging", ru:"уличное ограбление"},
+ {en:"contempt of court", ru:"неуважение к суду"},
+ {en:"subpoena", ru:"повестка в суд"},
+ {en:"parties to a lawsuit", ru:"стороны по иску"},
+ {en:"claimant / plaintiff", ru:"истец"},
+ {en:"defendant", ru:"ответчик, подсудимый"},
+ {en:"offender (first / repeat)", ru:"правонарушитель (впервые / рецидивист)"},
+ {en:"attorney for the plaintiff", ru:"адвокат истца"},
+ {en:"prosecutor", ru:"прокурор"},
+ {en:"attorney for defence", ru:"адвокат защиты"},
+ {en:"jury", ru:"присяжные"},
+ {en:"Grand jury", ru:"большое жюри"},
+ {en:"to serve on a jury", ru:"быть членом жюри, присяжным"},
+ {en:"to swear the jury", ru:"привести присяжных к присяге"},
+ {en:"to convene", ru:"созывать"},
+ {en:"witness", ru:"свидетель"},
+ {en:"a credible witness", ru:"заслуживающий доверия свидетель"},
+ {en:"a probation officer", ru:"сотрудник службы пробации"},
+ {en:"bailiff", ru:"судебный пристав"},
+ {en:"to file a complaint / a countercomplaint", ru:"подать жалобу / встречную жалобу"},
+ {en:"to answer / challenge the complaint", ru:"ответить / оспорить жалобу"},
+ {en:"to notify the defendant of the lawsuit", ru:"уведомить ответчика"},
+ {en:"to issue smb a summons", ru:"выдать повестку"},
+ {en:"to issue a warrant of arrest (a search warrant)", ru:"выдать ордер на арест (обыск)"},
+ {en:"to indict smb for felony", ru:"предъявить обвинение в тяжком преступлении"},
+ {en:"to bring lawsuit", ru:"возбудить иск"},
+ {en:"to take legal actions", ru:"предпринять юридические действия"},
+ {en:"to bring the case to court", ru:"передать дело в суд"},
+ {en:"to bring criminal prosecution", ru:"возбудить уголовное преследование"},
+ {en:"to make an opening statement", ru:"выступить с вступительным словом"},
+ {en:"the prosecution", ru:"сторона обвинения"},
+ {en:"the defence", ru:"сторона защиты"},
+ {en:"to examine a witness", ru:"допрашивать свидетеля"},
+ {en:"direct examination", ru:"прямой допрос"},
+ {en:"cross-examination", ru:"перекрёстный допрос"},
+ {en:"to present evidence", ru:"представить доказательства"},
+ {en:"direct evidence", ru:"прямые доказательства"},
+ {en:"circumstantial evidence", ru:"косвенные доказательства"},
+ {en:"relevant evidence", ru:"относимые доказательства"},
+ {en:"material evidence", ru:"вещественные доказательства"},
+ {en:"incompetent evidence", ru:"недопустимые доказательства"},
+ {en:"irrelevant evidence", ru:"неотносимые доказательства"},
+ {en:"admissible evidence", ru:"допустимые доказательства"},
+ {en:"inadmissible evidence", ru:"недопустимые доказательства"},
+ {en:"corroborative evidence", ru:"подтверждающие доказательства"},
+ {en:"irrefutable evidence", ru:"неопровержимые доказательства"},
+ {en:"presumptive evidence", ru:"предположительные доказательства"},
+ {en:"documentary evidence", ru:"документальные доказательства"},
+ {en:"to register an objection", ru:"заявить протест"},
+ {en:"to rule out an objection", ru:"отклонить возражение"},
+ {en:"to sustain an objection", ru:"удовлетворить возражение"},
+ {en:"circumstances (aggravating, circumstantial, extenuating)", ru:"обстоятельства (отягчающие, косвенные, смягчающие)"},
+ {en:"to detain a person", ru:"задержать человека"},
+ {en:"detention", ru:"задержание"},
+ {en:"to go before the court", ru:"предстать перед судом"},
+ {en:"bail", ru:"залог"},
+ {en:"to release smb on bail", ru:"освободить под залог"},
+ {en:"to bring in / return / give a verdict of guilty / not guilty", ru:"вынести вердикт о виновности / невиновности"},
+ {en:"a jail sentence", ru:"тюремное заключение"},
+ {en:"to send smb to the penitentiary / jail", ru:"отправить в тюрьму"},
+ {en:"to impose a sentence on smb", ru:"назначить наказание"},
+ {en:"to serve a sentence", ru:"отбывать наказание"},
+ {en:"a penitentiary term", ru:"срок тюремного заключения"},
+ {en:"a term of imprisonment", ru:"срок лишения свободы (пожизненный, от 25 лет до нескольких месяцев)"},
+ {en:"hard labor", ru:"каторжные работы"},
+ {en:"manual labor", ru:"физический труд"},
+ {en:"probation", ru:"пробация, испытательный срок"},
+ {en:"to be on probation", ru:"находиться на испытательном сроке"},
+ {en:"to place an offender on probation", ru:"назначить испытательный срок"},
+ {en:"to grant probation / parole", ru:"предоставить пробацию / УДО"},
+ {en:"parole", ru:"условно-досрочное освобождение"},
+ {en:"to release smb on parole", ru:"освободить условно-досрочно"},
+ {en:"to be eligible for parole", ru:"иметь право на УДО"},
+ {en:"the judge's bench", ru:"судейская скамья"},
+ {en:"the jury box", ru:"место для присяжных"},
+ {en:"the dock", ru:"скамья подсудимых"},
+ {en:"the witness stand", ru:"место для дачи показаний"},
+ {en:"the public gallery", ru:"галерея для публики"},
+ {en:"to be brought before court", ru:"быть вызванным в суд"},
+ {en:"to go over the evidence", ru:"заслушивать / изучать свидетельские показания (улики)"},
+ {en:"to put a man's life at stake", ru:"ставить человеческую жизнь на кон"},
+ {en:"to swear in a witness", ru:"привести свидетеля к присяге"},
+ {en:"to be indicted for the theft", ru:"быть обвинённым в краже"},
+ {en:"to bring in a guilty verdict", ru:"выносить обвинительный приговор"},
+ {en:"to plead in justification of smth", ru:"приводить в оправдание чего-либо в суде"},
+ {en:"to be in suit with smb", ru:"судиться с кем-либо"},
+ {en:"to accuse smb of an offence", ru:"предъявить обвинение в уголовном преступлении"},
+ {en:"to pass a verdict on smb", ru:"выносить кому-либо вердикт"},
+ {en:"to acquit smb of smth", ru:"оправдывать кого-либо в чём-либо"},
+ {en:"to sentence smb to smth", ru:"приговаривать кого-либо к чему-либо"},
+ {en:"to be released from prison", ru:"быть освобождённым из тюрьмы"},
+ {en:"to bring smb to trial", ru:"привлекать к суду"},
+ {en:"to go against the law", ru:"совершать противозаконный поступок"},
+ {en:"to keep to the law", ru:"придерживаться закона"},
+ {en:"to have (take) the law against smb", ru:"привлечь кого-либо к суду"},
+ {en:"to take the law into one's own hands", ru:"расправиться без суда"},
+ {en:"to rob smb of his rights", ru:"лишить кого-либо прав"},
+ {en:"the case for the defendant", ru:"факты в пользу ответчика"},
+ {en:"a suit against smb", ru:"предъявлять иск кому-либо"},
+ {en:"in witness of smth", ru:"в доказательство чего-либо"},
+ {en:"to witness smth", ru:"быть свидетелем чего-либо"},
+ {en:"an accusation against smb", ru:"обвинение против кого-то"},
+ {en:"the case is tried by a 3-judge panel", ru:"дело разбирается коллегией из трёх судей"},
+ {en:"a trial by the jury", ru:"суд присяжных"},
+ {en:"attorneys for each party", ru:"поверенные каждой стороны"},
+ {en:"all the evidence is in", ru:"все улики предъявлены"},
+ {en:"to make arguments to the jury", ru:"обращаться с доводами к присяжным"},
+ {en:"to rule on an objection", ru:"выносить решение по возражению"},
+ {en:"to agree on the verdict of guilty", ru:"прийти к согласию по вердикту «виновен»"},
+ {en:"to put smb on trial", ru:"предавать кого-либо суду"},
+ {en:"to be guilty of doing smth", ru:"быть виновным в совершении чего-либо"}
+];
+
+/* ===== Состояние и сохранение ===== */
+const STORAGE_KEY = 'court_vocab_state';
+
+let learned = new Set();
+let cardDir = 'en-ru';       // направление карточек
+let onlyUnlearned = false;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  if (Array.isArray(saved.learned)) {
+    learned = new Set(saved.learned.filter(i => i >= 0 && i < WORDS.length));
+  }
+  if (saved.cardDir === 'ru-en') cardDir = 'ru-en';
+  if (saved.onlyUnlearned === true) onlyUnlearned = true;
+} catch (e) { /* повреждённые данные игнорируем */ }
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      learned: [...learned],
+      cardDir: cardDir,
+      onlyUnlearned: onlyUnlearned
+    }));
+  } catch (e) { /* если localStorage недоступен — просто продолжаем */ }
+}
+
+let order = WORDS.map((_, i) => i);
+let pos = 0;
+let flipped = false;
+
+let testDir = 'en-ru';
+let currentQuestion = null;
+let answered = false;
+let score = 0, total = 0, streak = 0;
+
+function shuffleArr(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/* ===== Вкладки ===== */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['cards','test','dict','progress'].forEach(t =>
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
+    if (btn.dataset.tab === 'progress') renderProgress();
+    if (btn.dataset.tab === 'dict') renderDict();
+  });
+});
+
+/* ===== Карточки с анимацией переворота ===== */
+function currentDeck() {
+  return onlyUnlearned ? order.filter(i => !learned.has(i)) : order;
+}
+function renderCardFaces() {
+  // обновляем обе стороны карточки в зависимости от направления
+  const deck = currentDeck();
+  const el = document.getElementById('flashcard');
+  if (deck.length === 0) {
+    document.getElementById('card-lang-front').textContent = 'Поздравляем!';
+    document.getElementById('card-word-front').textContent = 'Все слова выучены! 🎉';
+    document.getElementById('card-lang-back').textContent = '';
+    document.getElementById('card-word-back').textContent = '';
+    updateBars();
+    return;
+  }
+  const i = deck[pos];
+  const firstLang  = cardDir === 'en-ru' ? 'English' : 'Русский';
+  const secondLang = cardDir === 'en-ru' ? 'Русский' : 'English';
+  const firstWord  = cardDir === 'en-ru' ? WORDS[i].en : WORDS[i].ru;
+  const secondWord = cardDir === 'en-ru' ? WORDS[i].ru : WORDS[i].en;
+  document.getElementById('card-lang-front').textContent = firstLang;
+  document.getElementById('card-word-front').textContent = firstWord;
+  document.getElementById('card-lang-back').textContent = secondLang;
+  document.getElementById('card-word-back').textContent = secondWord;
+  updateBars();
+}
+function showCard() {
+  const deck = currentDeck();
+  if (pos >= deck.length) pos = 0;
+  flipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  renderCardFaces();
+  document.getElementById('btn-learn').disabled =
+    deck.length > 0 && learned.has(deck[pos]);
+}
+function flipCard() {
+  const deck = currentDeck();
+  if (deck.length === 0) return;
+  flipped = !flipped;
+  document.getElementById('flashcard').classList.toggle('flipped', flipped);
+}
+function markLearned(state) {
+  const deck = currentDeck();
+  if (deck.length === 0) return;
+  const i = deck[pos];
+  if (state) learned.add(i); else learned.delete(i);
+  saveState();
+  pos = onlyUnlearned ? pos : pos + 1;
+  showCard();
+}
+function skip() { pos++; showCard(); }
+
+function updateBars() {
+  const pct = (learned.size / WORDS.length * 100).toFixed(1);
+  document.getElementById('cards-bar').style.width = pct + '%';
+  document.getElementById('cards-progress-text').textContent =
+    'Выучено ' + learned.size + ' из ' + WORDS.length + ' (' + pct + '%)';
+}
+
+document.getElementById('flashcard').addEventListener('click', flipCard);
+document.getElementById('btn-learn').addEventListener('click', () => markLearned(true));
+document.getElementById('btn-again').addEventListener('click', () => markLearned(false));
+document.getElementById('btn-skip').addEventListener('click', skip);
+document.getElementById('btn-shuffle').addEventListener('click', () => {
+  shuffleArr(order); pos = 0; showCard();
+});
+document.getElementById('switch-unlearned').addEventListener('click', function () {
+  onlyUnlearned = !onlyUnlearned;
+  this.classList.toggle('on', onlyUnlearned);
+  saveState();
+  pos = 0; showCard();
+});
+
+/* Направление карточек: EN→RU / RU→EN */
+function setCardDir(dir) {
+  cardDir = dir;
+  document.getElementById('dir-cards-en').classList.toggle('active', dir === 'en-ru');
+  document.getElementById('dir-cards-ru').classList.toggle('active', dir === 'ru-en');
+  saveState();
+  showCard();
+}
+document.getElementById('dir-cards-en').addEventListener('click', () => setCardDir('en-ru'));
+document.getElementById('dir-cards-ru').addEventListener('click', () => setCardDir('ru-en'));
+document.getElementById('dir-cards-en').classList.toggle('active', cardDir === 'en-ru');
+document.getElementById('dir-cards-ru').classList.toggle('active', cardDir === 'ru-en');
+
+/* ===== Тест ===== */
+document.querySelectorAll('.dir-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    testDir = btn.dataset.dir;
+    nextQuestion();
+  });
+});
+
+function nextQuestion() {
+  answered = false;
+  const qIdx = Math.floor(Math.random() * WORDS.length);
+  currentQuestion = qIdx;
+  const q = WORDS[qIdx];
+  document.getElementById('q-lang').textContent = testDir === 'en-ru' ? 'English' : 'Русский';
+  document.getElementById('q-word').textContent = testDir === 'en-ru' ? q.en : q.ru;
+
+  // 3 неправильных варианта — переводы других слов
+  const pool = WORDS.map((_, i) => i).filter(i => i !== qIdx);
+  shuffleArr(pool);
+  const opts = shuffleArr([qIdx, ...pool.slice(0, 3)]);
+
+  const box = document.getElementById('options');
+  box.innerHTML = '';
+  opts.forEach(i => {
+    const b = document.createElement('button');
+    b.className = 'option';
+    b.dataset.idx = i;
+    b.textContent = testDir === 'en-ru' ? WORDS[i].ru : WORDS[i].en;
+    b.addEventListener('click', () => answer(i, b));
+    box.appendChild(b);
+  });
+  document.getElementById('btn-next-question').classList.add('hidden');
+}
+
+function answer(idx, btnEl) {
+  if (answered) return;
+  answered = true;
+  total++;
+  const correct = idx === currentQuestion;
+  if (correct) { score++; streak++; } else { streak = 0; }
+  document.getElementById('test-score').textContent = score;
+  document.getElementById('test-total').textContent = total;
+  document.getElementById('test-streak').textContent = streak;
+
+  document.querySelectorAll('#options .option').forEach(b => {
+    b.disabled = true;
+    if (Number(b.dataset.idx) === currentQuestion) b.classList.add('correct');
+    else if (b === btnEl) b.classList.add('wrong');
+  });
+  document.getElementById('btn-next-question').classList.remove('hidden');
+}
+document.getElementById('btn-next-question').addEventListener('click', nextQuestion);
+
+/* ===== Словарь с поиском ===== */
+const dictInput = document.getElementById('dict-search');
+const dictClearBtn = document.getElementById('dict-clear');
+
+function highlight(text, query) {
+  const safe = escapeHtml(text);
+  if (!query) return safe;
+  const re = new RegExp('(' + escapeRegExp(escapeHtml(query)) + ')', 'gi');
+  return safe.replace(re, '<mark>$1</mark>');
+}
+
+function renderDict() {
+  const query = dictInput.value.trim().toLowerCase();
+  dictClearBtn.classList.toggle('visible', dictInput.value.length > 0);
+
+  const list = document.getElementById('dict-list');
+  const body = document.getElementById('dict-count');
+  let found = 0;
+
+  let html = '';
+  WORDS.forEach((w, i) => {
+    if (query && w.en.toLowerCase().indexOf(query) === -1 &&
+        w.ru.toLowerCase().indexOf(query) === -1) return;
+    found++;
+    html += '<div class="dict-item">'
+      + '<div class="en">' + highlight(w.en, query)
+      + (learned.has(i) ? '<span class="badge-learned">✔ выучено</span>' : '')
+      + '</div>'
+      + '<div class="ru">' + highlight(w.ru, query) + '</div>'
+      + '</div>';
+  });
+
+  if (found === 0) {
+    list.innerHTML = '<p class="empty-note">Ничего не найдено. Попробуйте другой запрос — например, «verdict» или «виновн».</p>';
+  } else {
+    list.innerHTML = html;
+  }
+  body.textContent = found === WORDS.length
+    ? 'Всего слов и фраз: ' + WORDS.length
+    : 'Найдено: ' + found + ' из ' + WORDS.length;
+}
+
+dictInput.addEventListener('input', renderDict);
+dictClearBtn.addEventListener('click', () => {
+  dictInput.value = '';
+  renderDict();
+  dictInput.focus();
+});
+
+/* ===== Прогресс ===== */
+function renderProgress() {
+  document.getElementById('st-total').textContent = WORDS.length;
+  document.getElementById('st-learned').textContent = learned.size;
+  document.getElementById('st-left').textContent = WORDS.length - learned.size;
+  const pct = (learned.size / WORDS.length * 100).toFixed(1);
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('prog-percent').textContent = 'Пройдено ' + pct + '% пути 🌷';
+
+  const body = document.getElementById('learned-list-body');
+  if (learned.size === 0) {
+    body.innerHTML = '<p class="empty-note">Пока ничего не выучено — начинайте с карточек!</p>';
+    return;
+  }
+  body.innerHTML = '';
+  [...learned].sort((a, b) => a - b).forEach(i => {
+    const d = document.createElement('div');
+    d.className = 'learned-item';
+    d.innerHTML = '<b>' + escapeHtml(WORDS[i].en) + '</b><div class="ru">' + escapeHtml(WORDS[i].ru) + '</div>';
+    body.appendChild(d);
+  });
+}
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  if (confirm('Точно сбросить весь прогресс?')) {
+    learned = new Set();
+    saveState();
+    pos = 0;
+    showCard();
+    renderProgress();
+    renderDict();
+  }
+});
+
+/* Старт */
+document.getElementById('switch-unlearned').classList.toggle('on', onlyUnlearned);
+showCard();
+nextQuestion();
+renderDict();
+</script>
+</body>
+</html>
